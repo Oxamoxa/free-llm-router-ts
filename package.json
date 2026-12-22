@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "Call free AI providers (Gemini, Mistral, Groq, OpenRouter, Ollama) with one chat() function and automatic fallback.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Oxamoxa/free-llm-router-ts.git"
+  },
   "type": "module",
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
