@@ -1,5 +1,7 @@
 # free-llm-router-ts
 
+[![CI](https://github.com/Oxamoxa/free-llm-router-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/Oxamoxa/free-llm-router-ts/actions/workflows/ci.yml)
+
 One `chat()` function for several AI providers. Switch provider with an
 environment variable, and keep your code the same.
 
