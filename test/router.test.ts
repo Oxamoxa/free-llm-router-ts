@@ -231,4 +231,41 @@ test('router: gives a clear error when no provider is enabled or the request is 
     (err: unknown) => !(err instanceof RouterError) && (err as Error).name === 'AbortError',
   );
   assert.equal(calls.length, 1);
+
+  // HTTP 401: refused API key.
+  mockFetch(() => json(401, { error: { message: 'Invalid API key' } }));
+  await assert.rejects(
+    () => chat(user, { provider: 'groq' }),
+    (err: unknown) =>
+      err instanceof RouterError &&
+      /groq: API key refused \(HTTP 401\) - Invalid API key/.test(err.message),
+  );
+
+  // HTTP 402: payment or credits required (Mistral free mode).
+  process.env.MISTRAL_API_KEY = 'test-key';
+  mockFetch(() => json(402, { error: { message: 'You need a subscription to access this API.' } }));
+  await assert.rejects(
+    () => chat(user, { provider: 'mistral' }),
+    (err: unknown) =>
+      err instanceof RouterError &&
+      /mistral: payment or credits required \(HTTP 402\) - You need a subscription/.test(err.message),
+  );
+
+  // The response is not valid JSON.
+  mockFetch(() => new Response('not json', { status: 200 }));
+  await assert.rejects(
+    () => chat(user, { provider: 'groq' }),
+    (err: unknown) =>
+      err instanceof RouterError && /groq: the response is not valid JSON/.test(err.message),
+  );
+
+  // Gemini blocked the prompt for safety.
+  process.env.GEMINI_API_KEY = 'test-key';
+  mockFetch(() => json(200, { promptFeedback: { blockReason: 'SAFETY' } }));
+  await assert.rejects(
+    () => chat(user, { provider: 'gemini' }),
+    (err: unknown) =>
+      err instanceof RouterError &&
+      /gemini: no text in response \(prompt blocked: SAFETY\)/.test(err.message),
+  );
 });
